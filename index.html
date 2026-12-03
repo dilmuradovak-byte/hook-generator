@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Генератор хуков</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#161412);--card:light-dark(#ffffff,#1f1c19);--ink:light-dark(#1d1b19,#f3efe9);--muted:light-dark(#6f6a64,#a59e95);--line:light-dark(#e6e1da,#35302b);--accent:light-dark(#c2410c,#fb8a4c);--accent-soft:light-dark(#fdeee5,#3a2418);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding-block:24px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:13px;color:var(--muted)}
+h1{font-size:24px;margin:4px 0 4px}
+p.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.out{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;box-shadow:0 6px 18px -14px rgba(0,0,0,.5)}
+.q{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:16px;margin:22px 0 4px}
+.q:first-child{margin-top:0}
+.q span{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.hint{font-size:13px;color:var(--muted);margin:0 0 10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;text-align:left}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.fmts button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;min-height:44px}
+.fmts button b{display:block;font-size:15px}
+.fmts button small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.fmts button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.out .hook{font-size:20px;font-weight:700;line-height:1.3;margin:0 0 8px}
+.voice{background:var(--accent-soft);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}
+.meta{font-size:13px;color:var(--muted)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.lucky{background:var(--accent);color:#fff}
+.alt{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.alt b{font-size:13px;color:var(--muted);font-weight:600}
+ul.tips{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+@media(max-width:600px){.out .hook{font-size:17px}.out{padding:14px}.out .meta,.out .voice .eyebrow{display:none}.out .row{flex-wrap:nowrap;gap:6px}.out .btn{flex:1 1 0;padding:10px 6px;font-size:14px;white-space:nowrap}}
+</style>
+</head>
+<body>
+<main>
+<noscript><div style="background:#fdeee5;color:#7a2a08;border:1px solid #c2410c;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:16px;line-height:1.45"><b>Файл открылся в режиме просмотра, здесь кнопки не работают.</b><br>Открой генератор по ссылке в браузере или в приложении Claude:<br><a href="https://claude.ai/artifact/Cwit5o4ZCRxfDEzsToRynS" style="color:#c2410c;font-weight:700;overflow-wrap:anywhere">https://claude.ai/artifact/Cwit5o4ZCRxfDEzsToRynS</a></div></noscript>
+  <div class="eyebrow">Mistake to Result · метод Camella Rado</div>
+  <h1>Генератор хуков</h1>
+  <p class="sub">Нажимай варианты, хук собирается сверху. Не знаешь, с чего начать? Нажми «🎲 Случайный».</p>
+
+  <section class="card out" aria-live="polite">
+    <div class="eyebrow">На экране</div>
+    <p class="hook" id="hook"></p>
+    <div class="voice"><div class="eyebrow">Голосом</div><div id="voice"></div></div>
+    <div class="meta" id="meta"></div>
+    <div class="row">
+      <button class="btn lucky" id="lucky" type="button">🎲 Случайный</button>
+      <button class="btn" id="copy" type="button">Копировать</button>
+      <button class="btn ghost" id="copyAll" type="button">Сценаристу</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="q"><span>1</span>Начало хука</div>
+    <p class="hint">Выбери, как начать. Под названием пример.</p>
+    <div class="fmts" id="fmt"></div>
+
+    <div class="q"><span>2</span>Сколько ошибок</div>
+    <p class="hint" id="numHint"></p>
+    <div class="chips" id="num"></div>
+
+    <div class="q"><span>3</span>Каких ошибок</div>
+    <p class="hint">Нажми вариант или впиши свою нишу.</p>
+    <div class="chips" id="whatC"></div>
+    <input type="text" id="what" placeholder="или своё: в выпечке на заказ, в маникюре…">
+
+    <div class="q"><span>4</span>Желаемый результат</div>
+    <p class="hint">Лучше с цифрой. Нажми или впиши свой.</p>
+    <div class="chips" id="resC"></div>
+    <input type="text" id="res" placeholder="или своё: найти первых 5 учениц…">
+
+    <div class="q"><span>5</span>Срок</div>
+    <div class="chips" id="termC"></div>
+    <input type="text" id="term" placeholder="или своё: к Новому году…">
+
+    <div class="q"><span>6</span>К кому обратиться в начале</div>
+    <p class="hint">Аудитория в начале хука сразу находит своего зрителя.</p>
+    <div class="chips" id="audC"></div>
+    <input type="text" id="aud" placeholder="или своё: Кондитер?">
+
+    <div class="q"><span>7</span>Говорю о себе</div>
+    <p class="hint">Нужно для начала «Личный опыт».</p>
+    <div class="chips" id="sexC"></div>
+  </section>
+
+  <section class="card">
+    <div class="eyebrow">Правила метода</div>
+    <ul class="tips">
+      <li>Сколько ошибок в хуке, столько и в ролике. Каждая ошибка идёт с решением.</li>
+      <li>Цифра результата из своего опыта. Это реалистичная цель, а не гарантия.</li>
+      <li>Один формат начала не больше двух роликов подряд.</li>
+      <li>Перед призывом дай причину сохранить: «сохрани, чтобы проверить себя».</li>
+    </ul>
+  </section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const st={fmt:"ban",num:3,sex:"а"};
+function acc(n){return n===1?"эту ошибку":n<5?`эти ${n} ошибки`:`эти ${n} ошибок`}
+function gen(n){return n===1?"этой ошибки":`этих ${n} ошибок`}
+function nom(n){return n===1?"Эта ошибка":n<5?`Эти ${n} ошибки`:`Эти ${n} ошибок`}
+function habit(n){return n===1?"об этой привычке":`об этих ${n} привычках`}
+function G(){return st.sex}
+const FORMATS=[
+  {id:"warn",name:"Предупреждение",ex:"Избегай этих 3 ошибок, если хочешь…",full:(n,w,r,t)=>`Избегай ${gen(n)}${w}, если хочешь ${r}${t}`,voice:(n,w,r)=>`Избегай ${gen(n)}, если хочешь ${r}`},
+  {id:"ban",name:"Запрет",ex:"Не совершай эти 3 ошибки, если хочешь…",full:(n,w,r,t)=>`Не совершай ${acc(n)}${w}, если хочешь ${r}${t}`,voice:(n,w,r)=>`Не совершай ${acc(n)}, если хочешь ${r}`},
+  {id:"prov",name:"Провокация",ex:"Перестань совершать эти 3 ошибки…",full:(n,w,r,t)=>`Перестань совершать ${acc(n)}${w}, если хочешь ${r}${t}`,voice:(n,w,r)=>`Перестань совершать ${acc(n)}`},
+  {id:"diag",name:"Диагностика",ex:"Эти 3 ошибки мешают тебе…",full:(n,w,r,t)=>`${nom(n)}${w} ${n===1?"мешает":"мешают"} тебе ${r}${t}`,voice:(n,w,r)=>`${nom(n)} ${n===1?"мешает":"мешают"} тебе ${r}`},
+  {id:"save",name:"Экономия ресурсов",ex:"Исключи эти 3 ошибки и не трать время",full:(n,w,r,t)=>`Исключи ${acc(n)}${w}, если хочешь ${r}${t} и не тратить время впустую`,voice:(n,w,r)=>`Исключи ${acc(n)} и не трать время впустую`},
+  {id:"fail",name:"Предотвращение провала",ex:"Не пытайся…, пока не исправишь эти ошибки",full:(n,w,r,t)=>`Не пытайся ${r}${t}, пока не исправишь ${acc(n)}${w}`,voice:(n,w,r)=>`Не начинай, пока не исправишь ${acc(n)}`},
+  {id:"exp",name:"Личный опыт",ex:"Если бы я начинала с нуля, я бы избегала…",full:(n,w,r,t)=>`Если бы я начинал${G()} с нуля и хотел${G()} ${r}${t}, я бы избегал${G()} ${gen(n)}${w}`,voice:(n,w,r)=>`Если бы я начинал${G()} с нуля, я бы избегал${G()} ${gen(n)}`},
+  {id:"myth",name:"Разрушение убеждений",ex:"Забудь об этих 3 привычках, если хочешь…",full:(n,w,r,t)=>`Забудь ${habit(n)}${w}, если хочешь ${r}${t}`,voice:(n,w,r)=>`Забудь ${habit(n)}, если хочешь ${r}`}
+];
+const NUMS=[1,3,4,5,7];
+const LEN={1:"15–20 сек, короткий Reels",3:"30–45 сек, основной Reels",4:"45–60 сек или карусель",5:"45–60 сек или карусель",7:"карусель, Telegram, Threads"};
+const OPT={
+  what:["в Reels","в контенте","в сторис","в шапке профиля","в продажах через блог","в запуске блога","в работе с ИИ","в создании ИИ-двойника","в съёмке и монтаже"],
+  res:["набрать первые 1 000 подписчиков","набрать первые 10 000 просмотров","получить первых 3 клиентов из блога","сделать первые продажи","получать заявки без рекламы","снимать Reels за 20 минут","вести блог 30 дней без выгорания"],
+  term:["за 7 дней","за 10 дней","за 30 дней","за 3 месяца","без срока"],
+  aud:["Без обращения","Мама в декрете?","Студент?","Эксперт?","Новичок в блоге?","Будущий фрилансер?","Тебе за 50?"]
+};
+const SEX=[["а","в женском роде (начинала)"],["","в мужском роде (начинал)"]];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function chips(box,list,onPick){box.innerHTML=list.map((v,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(Array.isArray(v)?v[1]:v)}</button>`).join("");box.onclick=e=>{const b=e.target.closest("button");if(b)onPick(list[+b.dataset.i])}}
+function mark(box,fn){[...box.children].forEach((b,i)=>b.setAttribute("aria-pressed",String(fn(i))))}
+$("fmt").innerHTML=FORMATS.map(f=>`<button type="button" data-id="${f.id}" aria-pressed="false"><b>${f.name}</b><small>${f.ex}</small></button>`).join("");
+$("fmt").onclick=e=>{const b=e.target.closest("button");if(b){st.fmt=b.dataset.id;render()}};
+chips($("num"),NUMS.map(String),v=>{st.num=+v;render()});
+["what","res","term"].forEach(k=>chips($(k+"C"),OPT[k],v=>{$(k).value=v==="без срока"?"":v;if(v==="без срока")st.noTerm=true;else if(k==="term")st.noTerm=false;render()}));
+chips($("audC"),OPT.aud,v=>{$("aud").value=v==="Без обращения"?"":v;render()});
+chips($("sexC"),SEX,v=>{st.sex=v[0];render()});
+function build(f){
+  const w=$("what").value.trim(),r=$("res").value.trim()||"[результат]",t=$("term").value.trim(),a=$("aud").value.trim();
+  let full=f.full(st.num,w?" "+w:"",r,t?" "+t:"").replace(/\s+/g," ").trim();
+  const voice=f.voice(st.num,w,r).replace(/\s+/g," ").trim();
+  if(a)full=a+" "+(/[?!.]$/.test(a)?full:full.charAt(0).toLowerCase()+full.slice(1));
+  return{full:full+".",voice:voice+"."};
+}
+function words(s){return s.replace(/[«».,!?:;]/g," ").split(/\s+/).filter(Boolean).length}
+function render(){
+  [...$("fmt").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===st.fmt)));
+  mark($("num"),i=>NUMS[i]===st.num);
+  $("numHint").textContent="Подходит для: "+LEN[st.num];
+  mark($("whatC"),i=>OPT.what[i]===$("what").value.trim());
+  mark($("resC"),i=>OPT.res[i]===$("res").value.trim());
+  mark($("termC"),i=>$("term").value.trim()?OPT.term[i]===$("term").value.trim():(OPT.term[i]==="без срока"&&st.noTerm));
+  mark($("audC"),i=>$("aud").value.trim()?OPT.aud[i]===$("aud").value.trim():i===0);
+  mark($("sexC"),i=>SEX[i][0]===st.sex);
+  const cur=FORMATS.find(f=>f.id===st.fmt),h=build(cur);
+  $("hook").textContent=h.full;
+  $("voice").textContent=h.voice;
+  const vw=words(h.voice);
+  $("meta").innerHTML=`Голосом: ${vw} слов ≈ ${(vw/4).toFixed(1)} сек `+(vw<=12?'<span class="ok">✓ влезает в 3 сек</span>':'<span class="warn">длинно, сократи до 12 слов</span>');
+  try{localStorage.setItem("mtr-hooks2",JSON.stringify({st,what:$("what").value,res:$("res").value,term:$("term").value,aud:$("aud").value}))}catch(e){}
+}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+$("lucky").onclick=()=>{st.fmt=pick(FORMATS.filter(f=>f.id!==st.fmt)).id;st.num=pick([3,3,4,5]);$("what").value=pick(OPT.what);$("res").value=pick(OPT.res);const t=pick(OPT.term);$("term").value=t==="без срока"?"":t;st.noTerm=t==="без срока";render()};
+try{const s=JSON.parse(localStorage.getItem("mtr-hooks2")||"null");if(s){Object.assign(st,s.st);$("what").value=s.what||"";$("res").value=s.res||"";$("term").value=s.term||"";$("aud").value=s.aud||""}else{$("what").value="в Reels";$("res").value="набрать первые 10 000 просмотров";$("term").value="за 30 дней"}}catch(e){$("what").value="в Reels";$("res").value="набрать первые 10 000 просмотров"}
+["what","res","term","aud"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="term")st.noTerm=false;render()}));
+function copy(text,btn){const o=btn.textContent;const done=()=>{btn.textContent="Скопировано ✓";setTimeout(()=>btn.textContent=o,1400)};
+  const fb=()=>{const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){btn.textContent="Выдели и скопируй вручную"}t.remove()};
+  try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}}
+$("copy").onclick=e=>copy($("hook").textContent,e.currentTarget);
+$("copyAll").onclick=e=>{const f=FORMATS.find(x=>x.id===st.fmt).name;
+  copy(`Сценарии, напиши сценарий по хуку:\nНачало: ${f} · Ошибок: ${st.num} · Каких: ${$("what").value} · Результат: ${$("res").value} · Срок: ${$("term").value||"без срока"}\nХук на экране: ${$("hook").textContent}\nХук голосом: ${$("voice").textContent}`,e.currentTarget)};
+render();
+}
+</script>
+</body>
+</html>
